@@ -214,7 +214,8 @@ mask_next(ScanState *node)
 
     if (state->scandesc == NULL)
         state->scandesc = table_beginscan(node->ss_currentRelation,
-                                          node->ps.state->es_snapshot, 0, NULL);
+                                          node->ps.state->es_snapshot, 0, NULL,
+                                          SO_NONE);
 
     /* An empty slot indicates the end of the scan */
     ExecClearTuple(scanslot);

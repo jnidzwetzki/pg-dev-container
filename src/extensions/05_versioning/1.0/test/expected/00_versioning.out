@@ -1,0 +1,18 @@
+SELECT extversion FROM pg_extension WHERE extname = 'versioning';
+ extversion 
+------------
+ 1.0
+(1 row)
+
+SELECT hello_function();
+     hello_function     
+------------------------
+ Hello from version 1.0
+(1 row)
+
+-- Not available before version 1.1
+SELECT further_function();
+ERROR:  function further_function() does not exist
+LINE 1: SELECT further_function();
+               ^
+DETAIL:  There is no function of that name.

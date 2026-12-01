@@ -31,16 +31,16 @@ SELECT avg(abs(i::BIGINT))::FLOAT FROM parallel_test;
 
 -- All workers process zero rows here, so their transition value is NULL.
 EXPLAIN (COSTS OFF) SELECT abs_avg(i) FROM parallel_test WHERE i > (SELECT 1000000);
-                      QUERY PLAN                      
-------------------------------------------------------
+                        QUERY PLAN                        
+----------------------------------------------------------
  Finalize Aggregate
-   InitPlan 1
+   InitPlan expr_1
      ->  Result
    ->  Gather
          Workers Planned: 2
          ->  Partial Aggregate
                ->  Parallel Seq Scan on parallel_test
-                     Filter: (i > (InitPlan 1).col1)
+                     Filter: (i > (InitPlan expr_1).col1)
 (8 rows)
 
 SELECT abs_avg(i) FROM parallel_test WHERE i > (SELECT 1000000);

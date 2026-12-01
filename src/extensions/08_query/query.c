@@ -11,7 +11,7 @@ PG_MODULE_MAGIC;
 static post_parse_analyze_hook_type prev_post_parse_analyze_hook = NULL;
 
 /* Function prototypes */
-static void query_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstat);
+static void query_post_parse_analyze(ParseState *pstate, Query *query, const JumbleState *jstat);
 static bool print_node_walker(Node *node, void *context);
 
 void _PG_init(void)
@@ -26,7 +26,7 @@ void _PG_init(void)
  * Post-parse analysis hook to print the query statement
  */
 static void
-query_post_parse_analyze(ParseState *pstate, Query *query, JumbleState *jstat)
+query_post_parse_analyze(ParseState *pstate, Query *query, const JumbleState *jstat)
 {
     if (query != NULL)
         print_node_walker((Node *)query, NULL);

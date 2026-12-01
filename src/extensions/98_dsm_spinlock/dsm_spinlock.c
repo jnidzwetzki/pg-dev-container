@@ -6,6 +6,7 @@
 
 #include "fmgr.h"
 #include "funcapi.h"
+#include "access/htup_details.h"
 #include "port.h"
 #include "storage/dsm_registry.h"
 #include "storage/spin.h"
@@ -26,7 +27,7 @@ typedef struct
 static SpinlockWaitSharedState *sl_wait_state = NULL;
 
 /* Function prototypes */
-static void slw_init_state(void *ptr);
+static void slw_init_state(void *ptr, void *arg);
 static void attach_shm(void);
 static Datum make_spinlock_result(FunctionCallInfo fcinfo, int64 acquire_ms, int64 total_ms);
 
@@ -37,7 +38,7 @@ Datum grab_spinlock(PG_FUNCTION_ARGS);
 
 /* Init shared memory state */
 static void
-slw_init_state(void *ptr)
+slw_init_state(void *ptr, void *arg)
 {
     SpinlockWaitSharedState *state = (SpinlockWaitSharedState *) ptr;
     SpinLockInit(&state->spinlock);
@@ -57,7 +58,8 @@ attach_shm(void)
     sl_wait_state = GetNamedDSMSegment(SL_WAIT_SHM_NAME,
         sizeof(SpinlockWaitSharedState),
         slw_init_state,
-        &found);
+        &found,
+        NULL);
 
     /* We should now have a state */
     Assert(sl_wait_state != NULL);

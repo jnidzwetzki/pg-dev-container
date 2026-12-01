@@ -56,6 +56,7 @@ Datum spi_join_catalog_data(PG_FUNCTION_ARGS)
         tupdesc = CreateTemplateTupleDesc(2);
         TupleDescInitEntry(tupdesc, (AttrNumber)1, "relname", TEXTOID, -1, 0);
         TupleDescInitEntry(tupdesc, (AttrNumber)2, "nspname", TEXTOID, -1, 0);
+        TupleDescFinalize(tupdesc);
         funcctx->tuple_desc = BlessTupleDesc(tupdesc);
 
         state = palloc(sizeof(spi_join_state));

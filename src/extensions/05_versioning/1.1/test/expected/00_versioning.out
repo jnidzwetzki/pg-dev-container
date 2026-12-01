@@ -1,0 +1,26 @@
+SELECT extversion FROM pg_extension WHERE extname = 'versioning';
+ extversion 
+------------
+ 1.1
+(1 row)
+
+SELECT hello_function();
+     hello_function     
+------------------------
+ Hello from version 1.1
+(1 row)
+
+SELECT further_function();
+      further_function       
+-----------------------------
+ Hello from further function
+(1 row)
+
+-- Update paths known to PostgreSQL based on the installed scripts
+SELECT source, target, path FROM pg_extension_update_paths('versioning')
+    WHERE path IS NOT NULL ORDER BY source, target;
+ source | target |   path   
+--------+--------+----------
+ 1.0    | 1.1    | 1.0--1.1
+(1 row)
+

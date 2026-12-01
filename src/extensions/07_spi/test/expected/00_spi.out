@@ -1,0 +1,28 @@
+-- The result depends on the catalog content, so check only well-known relations
+SELECT relname, nspname FROM spi_join_catalog_data()
+    WHERE relname IN ('pg_class', 'pg_type', 'pg_namespace')
+    ORDER BY relname;
+   relname    |  nspname   
+--------------+------------
+ pg_class     | pg_catalog
+ pg_namespace | pg_catalog
+ pg_type      | pg_catalog
+(3 rows)
+
+-- The function returns one row per relation in pg_class
+SELECT (SELECT count(*) FROM spi_join_catalog_data()) =
+       (SELECT count(*) FROM pg_class) AS all_relations_returned;
+ all_relations_returned 
+------------------------
+ t
+(1 row)
+
+-- A newly created table shows up in its schema
+CREATE TABLE spi_test (id INTEGER);
+SELECT relname, nspname FROM spi_join_catalog_data() WHERE relname = 'spi_test';
+ relname  | nspname 
+----------+---------
+ spi_test | public
+(1 row)
+
+DROP TABLE spi_test;

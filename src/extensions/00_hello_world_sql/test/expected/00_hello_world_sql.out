@@ -1,0 +1,19 @@
+SELECT hello_world_sql('PostgreSQL');
+ hello_world_sql  
+------------------
+ Hello PostgreSQL
+(1 row)
+
+SELECT hello_world_sql('');
+ hello_world_sql 
+-----------------
+ Hello 
+(1 row)
+
+-- NULL input propagates through the string concatenation
+SELECT hello_world_sql(NULL);
+ hello_world_sql 
+-----------------
+ 
+(1 row)
+

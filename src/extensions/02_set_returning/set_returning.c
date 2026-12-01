@@ -2,6 +2,8 @@
 #include "fmgr.h"
 #include "funcapi.h"
 
+#include "access/htup_details.h"
+#include "catalog/pg_type.h"
 #include "utils/builtins.h"
 
 
@@ -100,6 +102,7 @@ get_programming_languages(PG_FUNCTION_ARGS)
         TupleDescInitEntry(tupdesc, (AttrNumber) 1, "name", TEXTOID, -1, 0);
         TupleDescInitEntry(tupdesc, (AttrNumber) 2, "inventor", TEXTOID, -1, 0);
         TupleDescInitEntry(tupdesc, (AttrNumber) 3, "year", INT4OID, -1, 0);
+        TupleDescFinalize(tupdesc);
 
         /* Cache tuple desc */
         funcctx->tuple_desc = BlessTupleDesc(tupdesc);

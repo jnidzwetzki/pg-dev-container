@@ -1,0 +1,31 @@
+-- The hook is installed when the library is loaded into the session
+LOAD 'query';
+SELECT 1 AS one;
+INFO:  Found node type: 67
+INFO:  Query node found
+INFO:  Found node type: 1
+INFO:  Found node type: 62
+INFO:  TargetEntry: resno=1, name=one
+INFO:  Found node type: 7
+INFO:  Found node type: 65
+ one 
+-----
+   1
+(1 row)
+
+SELECT 'a' AS letter, 2 AS two;
+INFO:  Found node type: 67
+INFO:  Query node found
+INFO:  Found node type: 1
+INFO:  Found node type: 62
+INFO:  TargetEntry: resno=1, name=letter
+INFO:  Found node type: 7
+INFO:  Found node type: 62
+INFO:  TargetEntry: resno=2, name=two
+INFO:  Found node type: 7
+INFO:  Found node type: 65
+ letter | two 
+--------+-----
+ a      |   2
+(1 row)
+

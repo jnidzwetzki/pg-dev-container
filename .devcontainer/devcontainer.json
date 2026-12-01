@@ -2,7 +2,7 @@
    "name": "PostgreSQL dev container",
    "build": {
         "dockerfile": "Dockerfile",
-        "args": { "PGVERSION": "18.6" }
+        "args": { "PGVERSION": "19.0" }
     },
     "runArgs": [ "--cap-add=SYS_PTRACE", "--security-opt", "seccomp=unconfined" ],
     "customizations": {
@@ -21,6 +21,6 @@
      },
     "remoteUser": "vscode",
     "postStartCommand": "pg_ctl start -D /home/vscode/pgdata -l /home/vscode/postgresql.log",
-    "postAttachCommand": "if [ ! -f /home/vscode/.pg-src-added ]; then code --add /usr/local/src/postgresql && touch /home/vscode/.pg-src-added; fi",
+    "postAttachCommand": "sh ${containerWorkspaceFolder}/.devcontainer/add-pg-src.sh",
     "forwardPorts": [5432]
 }

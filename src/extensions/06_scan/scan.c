@@ -3,6 +3,8 @@
 #include "funcapi.h"
 
 #include "miscadmin.h"
+#include "access/genam.h"
+#include "access/skey.h"
 #include "access/table.h"
 #include "access/tableam.h"
 #include "utils/builtins.h"
@@ -84,7 +86,7 @@ Datum full_table_scan(PG_FUNCTION_ARGS)
 
     /* Perform a full table scan */
     snapshot = RegisterSnapshot(GetTransactionSnapshot());
-    tablescandesc = table_beginscan(relation, snapshot, 0, NULL);
+    tablescandesc = table_beginscan(relation, snapshot, 0, NULL, SO_NONE);
 
     /* Log the attribute names of the table */
     for (int i = 0; i < tupdesc->natts; i++)
@@ -158,7 +160,7 @@ Datum table_scan_with_scankeys(PG_FUNCTION_ARGS)
 
     /* Perform a full table scan */
     snapshot = RegisterSnapshot(GetTransactionSnapshot());
-    tablescandesc = table_beginscan(relation, snapshot, 2, scanKeys);
+    tablescandesc = table_beginscan(relation, snapshot, 2, scanKeys, SO_NONE);
 
     /* Log the attribute names of the table */
     for (int i = 0; i < tupdesc->natts; i++)
@@ -240,7 +242,7 @@ Datum table_scan_with_index(PG_FUNCTION_ARGS)
 
     /* Perform a full index scan */
     snapshot = RegisterSnapshot(GetTransactionSnapshot());
-    indexscandesc = index_beginscan(relation, indexrelation, snapshot, NULL, 2, 0);
+    indexscandesc = index_beginscan(relation, indexrelation, snapshot, NULL, 2, 0, SO_NONE);
     index_rescan(indexscandesc, scanKeys, 2, NULL, 0);
 
     /* Log the attribute names of the table */
@@ -342,7 +344,7 @@ Datum table_scan_and_sort_attribute(PG_FUNCTION_ARGS)
 
     /* Perform a full table scan */
     snapshot = RegisterSnapshot(GetTransactionSnapshot());
-    tablescandesc = table_beginscan(relation, snapshot, 0, NULL);
+    tablescandesc = table_beginscan(relation, snapshot, 0, NULL, SO_NONE);
 
     /* Iterate through the rows of the table */
     while (table_scan_getnextslot(tablescandesc, ForwardScanDirection, slot))
@@ -358,7 +360,7 @@ Datum table_scan_and_sort_attribute(PG_FUNCTION_ARGS)
     tuplesort_performsort(tuplesortstate);
 
     /* Log the sorted tuples */
-    sorted_slot = MakeTupleTableSlot(tupdesc, &TTSOpsMinimalTuple);
+    sorted_slot = MakeTupleTableSlot(tupdesc, &TTSOpsMinimalTuple, 0);
     tuple_context = create_tuple_context();
 
     while (tuplesort_gettupleslot(tuplesortstate, true, false, sorted_slot, NULL))
