@@ -4,6 +4,7 @@
 #include <math.h>
 
 #include "libpq/pqformat.h"
+#include "utils/float.h"
 
 PG_MODULE_MAGIC;
 
@@ -54,7 +55,8 @@ Datum point2d_out(PG_FUNCTION_ARGS)
     Point2D *point = (Point2D *)PG_GETARG_POINTER(0);
     char *result;
 
-    result = psprintf("(%g,%g)", point->x, point->y);
+    result = psprintf("(%s,%s)", float8out_internal(point->x),
+        float8out_internal(point->y));
 
     PG_RETURN_CSTRING(result);
 }

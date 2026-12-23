@@ -4,6 +4,9 @@ SELECT '(0,0)'::point2d;
 SELECT '(-1.5,2.5)'::point2d;
 SELECT NULL::point2d;
 
+-- The output must not lose precision
+SELECT '(3.141592653589793,1234567.891)'::point2d;
+
 -- Error cases
 SELECT '1,1'::point2d;
 SELECT '(1,1'::point2d;
