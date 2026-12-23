@@ -238,7 +238,11 @@ Datum table_scan_with_index(PG_FUNCTION_ARGS)
 
     if (TupleDescAttr(indexrelation->rd_att, 1)->atttypid != TEXTOID)
         ereport(ERROR, (errmsg("second attribute is not of type text")));
-    ScanKeyInit(&scanKeys[1], 2, BTEqualStrategyNumber, F_TEXTEQ, PointerGetDatum(cstring_to_text("Bob")));
+    /* Use the collation of the index column */
+    ScanKeyEntryInitialize(&scanKeys[1], 0, 2,
+        BTEqualStrategyNumber, InvalidOid,
+        indexrelation->rd_indcollation[1], F_TEXTEQ,
+        PointerGetDatum(cstring_to_text("Bob")));
 
     /* Perform a full index scan */
     snapshot = RegisterSnapshot(GetTransactionSnapshot());
