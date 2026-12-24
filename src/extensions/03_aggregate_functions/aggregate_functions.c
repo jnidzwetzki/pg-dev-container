@@ -139,32 +139,33 @@ Datum int32_abs_combine(PG_FUNCTION_ARGS)
     if (! AggCheckCallContext(fcinfo, &agg_context))
         elog(ERROR, "aggregate function called in non-aggregate context");
 
-    /* Nothing to combine */
-    if (PG_ARGISNULL(0) && PG_ARGISNULL(1))
-        PG_RETURN_NULL();
+    state1 = PG_ARGISNULL(0) ? NULL :
+             (int32_abs_avg_state *)PG_GETARG_POINTER(0);
+    state2 = PG_ARGISNULL(1) ? NULL :
+             (int32_abs_avg_state *)PG_GETARG_POINTER(1);
+
+    /* Nothing to merge into the first state */
+    if (state2 == NULL)
+    {
+        if (state1 == NULL)
+            PG_RETURN_NULL();
+        PG_RETURN_POINTER(state1);
+    }
 
     /* First state: copy it into the aggregate memory context */
-    if (PG_ARGISNULL(0))
+    if (state1 == NULL)
     {
-        state2 = (int32_abs_avg_state *)PG_GETARG_POINTER(1);
-
         old_context = MemoryContextSwitchTo(agg_context);
         state1 = palloc(sizeof(int32_abs_avg_state));
         MemoryContextSwitchTo(old_context);
 
-        memcpy(state1, state2, sizeof(int32_abs_avg_state));
+        state1->sum = state2->sum;
+        state1->count = state2->count;
 
         PG_RETURN_POINTER(state1);
     }
 
-    /* The first state already lives in the aggregate context, reuse it */
-    if (PG_ARGISNULL(1))
-        PG_RETURN_POINTER(PG_GETARG_POINTER(0));
-
     /* Combine the two states */
-    state1 = (int32_abs_avg_state *)PG_GETARG_POINTER(0);
-    state2 = (int32_abs_avg_state *)PG_GETARG_POINTER(1);
-
     state1->sum += state2->sum;
     state1->count += state2->count;
 
